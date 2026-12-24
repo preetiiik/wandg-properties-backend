@@ -1,0 +1,395 @@
+{
+  "info": {
+    "name": "WandG Properties API - Complete",
+    "description": "Full CRUD API with Admin Panel for Property Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "propertyId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "1. Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('userToken', response.token);",
+                  "    console.log('User Token:', response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Test User\",\"email\":\"test123@example.com\",\"password\":\"password123\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","auth","register"]
+            }
+          }
+        },
+        {
+          "name": "2. Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type","value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Admin User\",\"email\":\"admin@example.com\",\"password\":\"admin123\",\"role\":\"admin\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","auth","register"]
+            }
+          }
+        },
+        {
+          "name": "3. Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('userToken', response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type","value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"test123@example.com\",\"password\":\"password123\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","auth","login"]
+            }
+          }
+        },
+        {
+          "name": "4. Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('adminToken', response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type","value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"admin@example.com\",\"password\":\"admin123\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","auth","login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUBLIC - Properties",
+      "item": [
+        {
+          "name": "Get All Approved Properties",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property",""]
+            }
+          }
+        },
+        {
+          "name": "Search Properties (Basic)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/search/query?keyword=office&propertyType=office_space",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","search","query"],
+              "query": [
+                {"key": "keyword","value": "office","disabled": false},
+                {"key": "propertyType","value": "office_space","disabled": false}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Properties (Advanced Filters + Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/search/query?budget=10000000&minSize=5000&sortBy=priceLowToHigh&amenities=Parking,Lift&location=Bangalore&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","search","query"],
+              "query": [
+                {"key": "budget","value": "10000000","description": "Maximum price (Budget)"},
+                {"key": "minSize","value": "5000","description": "Minimum Area Sqft"},
+                {"key": "maxSize","value": "","disabled": true},
+                {"key": "sortBy","value": "priceLowToHigh","description": "newest | priceLowToHigh | priceHighToLow"},
+                {"key": "amenities","value": "Parking,Lift","description": "Comma separated string or array"},
+                {"key": "location","value": "Bangalore","disabled": false},
+                {"key": "page","value": "1","description": "Page number (pagination)"},
+                {"key": "limit","value": "10","description": "Items per page (pagination)"},
+                {"key": "keyword","value": "","disabled": true},
+                {"key": "specifications","value": "{\"power\":\"Yes\"}","disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Test Filters - Available Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/test/filters",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","test","filters"]
+            }
+          }
+        },
+        {
+          "name": "Get Property by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/property/{{propertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","property","{{propertyId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "USER - Property Management",
+      "item": [
+        {
+          "name": "Add Property (with Images)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('propertyId', response._id);",
+                  "    console.log('Property ID:', response._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{userToken}}"}
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "propertyType","value": "residential","type": "text"},
+                {"key": "basicDetails","value": "{\"title\":\"Beautiful 3BHK Apartment\",\"listingType\":\"sale\",\"propertyStatus\":\"available\"}","type": "text"},
+                {"key": "location","value": "{\"state\":\"Gujarat\",\"district\":\"Ahmedabad\",\"taluka\":\"Bodakdev\",\"village\":\"Prahlad Nagar\",\"landmark\":\"Near ISKCON\",\"plotNo\":\"A-101\",\"area\":\"Bodakdev\",\"fullAddress\":\"123 ABC Society, Ahmedabad\"}","type": "text"},
+                {"key": "pricing","value": "{\"price\":8500000,\"priceDetails\":\"Including all taxes\",\"deposit\":500000,\"rent\":50000,\"description\":\"Negotiable\"}","type": "text"},
+                {"key": "specifications","value": "{\"bedrooms\":3,\"bathrooms\":2,\"balcony\":1,\"carpetArea\":1200,\"superArea\":1400,\"floor\":\"5th\",\"totalFloors\":10,\"furnishing\":\"semi-furnished\",\"parking\":\"covered\",\"facing\":\"east\",\"age\":\"2 years\"}","type": "text"},
+                {"key": "images","type": "file","src": []}
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/property/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","add"]
+            }
+          }
+        },
+        {
+          "name": "Get My Properties",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{userToken}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/my-properties",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","my-properties"]
+            }
+          }
+        },
+        {
+          "name": "Update Property",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{userToken}}"}
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "basicDetails","value": "{\"title\":\"Updated Title\",\"listingType\":\"rent\"}","type": "text"},
+                {"key": "pricing","value": "{\"price\":9000000}","type": "text"},
+                {"key": "images","type": "file","src": []}
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/property/update/{{propertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","update","{{propertyId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Property",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{userToken}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/delete/{{propertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","delete","{{propertyId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ADMIN - Management",
+      "item": [
+        {
+          "name": "Get All Properties (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{adminToken}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/admin/all?status=pending&propertyType=residential",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","admin","all"],
+              "query": [
+                {"key": "status","value": "pending","disabled": true},
+                {"key": "propertyType","value": "residential","disabled": true},
+                {"key": "minPrice","value": "","disabled": true},
+                {"key": "maxPrice","value": "","disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pending Properties",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{adminToken}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/property/admin/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","admin","pending"]
+            }
+          }
+        },
+        {
+          "name": "Approve Property",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{adminToken}}"},
+              {"key": "Content-Type","value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/property/admin/approve/{{propertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","admin","approve","{{propertyId}}"]
+            }
+          }
+        },
+        {
+          "name": "Reject Property",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Authorization","value": "Bearer {{adminToken}}"},
+              {"key": "Content-Type","value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Property does not meet our standards\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/property/admin/reject/{{propertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","property","admin","reject","{{propertyId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
